@@ -1,11 +1,216 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-<meta charset="utf-8">
-<link rel="stylesheet" type="text/css" href="">
-	<title></title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulnScanner - Scanner de Vulnérabilités Web</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
-<h1 style="text-align: center;">HAHA tu est  devnue vieux !!</h1>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>VulnScanner</span>
+            </div>
+            <nav class="nav">
+                <a href="#scanner" class="nav-link active">Scanner</a>
+                <a href="#results" class="nav-link">Résultats</a>
+                <a href="#about" class="nav-link">À propos</a>
+            </nav>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Scanner de Vulnérabilités Web</h1>
+            <p>Analysez la sécurité de vos sites web en quelques clics</p>
+        </section>
+
+        <!-- Scanner Section -->
+        <section id="scanner" class="scanner-section">
+            <div class="scanner-card">
+                <h2><i class="fas fa-search"></i> Nouveau Scan</h2>
+                
+                <div class="input-group">
+                    <label for="target-url">URL cible</label>
+                    <div class="url-input-wrapper">
+                        <i class="fas fa-globe"></i>
+                        <input type="url" id="target-url" placeholder="https://example.com" required>
+                    </div>
+                </div>
+
+                <div class="scan-options">
+                    <h3>Options de scan</h3>
+                    <div class="options-grid">
+                        <label class="option-item">
+                            <input type="checkbox" id="scan-headers" checked>
+                            <span class="checkmark"></span>
+                            <i class="fas fa-heading"></i>
+                            En-têtes de sécurité
+                        </label>
+                        <label class="option-item">
+                            <input type="checkbox" id="scan-ssl" checked>
+                            <span class="checkmark"></span>
+                            <i class="fas fa-lock"></i>
+                            Certificat SSL/TLS
+                        </label>
+                        <label class="option-item">
+                            <input type="checkbox" id="scan-ports" checked>
+                            <span class="checkmark"></span>
+                            <i class="fas fa-network-wired"></i>
+                            Ports ouverts
+                        </label>
+                        <label class="option-item">
+                            <input type="checkbox" id="scan-xss">
+                            <span class="checkmark"></span>
+                            <i class="fas fa-code"></i>
+                            XSS (Cross-Site Scripting)
+                        </label>
+                        <label class="option-item">
+                            <input type="checkbox" id="scan-sqli">
+                            <span class="checkmark"></span>
+                            <i class="fas fa-database"></i>
+                            SQL Injection
+                        </label>
+                        <label class="option-item">
+                            <input type="checkbox" id="scan-dirs">
+                            <span class="checkmark"></span>
+                            <i class="fas fa-folder-open"></i>
+                            Répertoires sensibles
+                        </label>
+                        <label class="option-item">
+                            <input type="checkbox" id="scan-cookies" checked>
+                            <span class="checkmark"></span>
+                            <i class="fas fa-cookie-bite"></i>
+                            Sécurité des cookies
+                        </label>
+                        <label class="option-item">
+                            <input type="checkbox" id="scan-info">
+                            <span class="checkmark"></span>
+                            <i class="fas fa-info-circle"></i>
+                            Fuite d'informations
+                        </label>
+                    </div>
+                </div>
+
+                <button id="start-scan" class="scan-btn">
+                    <i class="fas fa-rocket"></i>
+                    Lancer le scan
+                </button>
+            </div>
+        </section>
+
+        <!-- Progress Section -->
+        <section id="progress" class="progress-section hidden">
+            <div class="progress-card">
+                <h2><i class="fas fa-spinner fa-spin"></i> Scan en cours...</h2>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <p id="progress-status">Initialisation...</p>
+                <div class="scan-log" id="scan-log"></div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="results-section hidden">
+            <div class="results-header">
+                <h2><i class="fas fa-chart-bar"></i> Résultats du Scan</h2>
+                <div class="results-actions">
+                    <button id="export-pdf" class="action-btn">
+                        <i class="fas fa-file-pdf"></i> Exporter PDF
+                    </button>
+                    <button id="new-scan" class="action-btn secondary">
+                        <i class="fas fa-redo"></i> Nouveau scan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Score Overview -->
+            <div class="score-overview">
+                <div class="score-circle" id="score-circle">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="score-bg" cx="50" cy="50" r="45"></circle>
+                        <circle class="score-progress" cx="50" cy="50" r="45" id="score-progress"></circle>
+                    </svg>
+                    <div class="score-value" id="score-value">--</div>
+                    <div class="score-label">Score de sécurité</div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card critical">
+                        <i class="fas fa-skull-crossbones"></i>
+                        <span class="stat-value" id="critical-count">0</span>
+                        <span class="stat-label">Critiques</span>
+                    </div>
+                    <div class="stat-card high">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span class="stat-value" id="high-count">0</span>
+                        <span class="stat-label">Élevées</span>
+                    </div>
+                    <div class="stat-card medium">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span class="stat-value" id="medium-count">0</span>
+                        <span class="stat-label">Moyennes</span>
+                    </div>
+                    <div class="stat-card low">
+                        <i class="fas fa-info-circle"></i>
+                        <span class="stat-value" id="low-count">0</span>
+                        <span class="stat-label">Faibles</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Results -->
+            <div class="results-details" id="results-details">
+                <!-- Results will be injected here -->
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="about-section">
+            <div class="about-card">
+                <h2><i class="fas fa-shield-alt"></i> À propos de VulnScanner</h2>
+                <p>VulnScanner est un outil d'analyse de sécurité web qui permet d'identifier les vulnérabilités potentielles de vos sites web.</p>
+                
+                <div class="features-grid">
+                    <div class="feature">
+                        <i class="fas fa-bolt"></i>
+                        <h3>Rapide</h3>
+                        <p>Analyse complète en quelques secondes</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-search-plus"></i>
+                        <h3>Complet</h3>
+                        <p>Multiple types de vulnérabilités détectées</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>Rapports</h3>
+                        <p>Exportez vos résultats en PDF</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-lightbulb"></i>
+                        <h3>Recommandations</h3>
+                        <p>Conseils pour corriger les failles</p>
+                    </div>
+                </div>
+
+                <div class="disclaimer">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p><strong>Avertissement:</strong> Utilisez cet outil uniquement sur des sites dont vous avez l'autorisation de tester. Le scan non autorisé de sites web est illégal.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 VulnScanner - Scanner de Vulnérabilités Web</p>
+            <p>Utilisation éthique et responsable uniquement</p>
+        </footer>
+    </div>
+
+    <script src="scanner.js"></script>
 </body>
 </html>
